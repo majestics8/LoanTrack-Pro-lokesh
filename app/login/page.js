@@ -28,7 +28,7 @@ const Login = () => {
     document.title = "Login - Get Me A Chai";
   
     if (session) {
-      router.push('/dashboard');
+      router.push(`/${session.user.name}`);
     }
   }, [session]);
   

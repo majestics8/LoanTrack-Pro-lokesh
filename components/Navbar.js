@@ -27,17 +27,17 @@ const Navbar = () => {
           className="logo font-bold flex items-center text-lg sm:text-xl gap-2"
           href="/"
         >
-          <img src="/tea.gif" width={50} alt="logo" className="w-10 h-auto" />
-          <span>GetMeaChai</span>
+          <img src="/coin.gif" width={50} alt="logo" className="w-10 h-auto" />
+          <span>Customer Management System</span>
         </Link>
 
         {/* Right: Support & Auth (Desktop), Support & Menu (Mobile) */}
         <div className="flex items-center gap-3">
-          <Link href="/creators">
+          {/* <Link href="/creators">
             <button className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg">
               Support
             </button>
-          </Link>
+          </Link> */}
 
           {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center gap-3">

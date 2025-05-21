@@ -1,16 +1,33 @@
 "use client"
 import React, { useEffect, useState } from 'react'
 import Script from 'next/script'
-import { useSession } from 'next-auth/react'
+// import { useSession } from 'next-auth/react'
 import { fetchuser, fetchpayments, initiate } from '@/actions/useractions'
 import { useSearchParams } from 'next/navigation'
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { Bounce } from 'react-toastify';
-import { useRouter } from 'next/navigation'
+// import { useRouter } from 'next/navigation'
 import { notFound } from "next/navigation"
+import { useSession, signIn, signOut } from "next-auth/react"
+import { useRouter } from 'next/navigation'
 
 const PaymentPage = ({ username }) => {
+
+
+    const { data: session, update } = useSession()
+        const routerr = useRouter()
+        const [form, setform] = useState({})
+    
+        useEffect(() => {
+            // getData()
+            // console.log(session)
+    
+            if (!session) {
+                routerr.push('/login')
+            }
+        }, [routerr, session])
+
     if (!username) {
         return <div>Error: Username is missing!</div>;  // ✅ Handle missing username
     }
@@ -116,9 +133,9 @@ const PaymentPage = ({ username }) => {
 
 
             <div className='cover w-full bg-red-500 relative'>
-  <img className='object-cover w-full h-auto' src={currentUser.coverpic} alt="" />
+  <img className='object-cover w-full h-[50vh]' src="https://blog.snappa.com/wp-content/uploads/2024/09/FB-Cover-Photo-Blog-Post-Image-1.jpg" alt="" />
   <div className='absolute -bottom-16 sm:-bottom-20 left-1/2 transform -translate-x-1/2 border-white overflow-hidden border-2 rounded-full size-28 sm:size-36'>
-    <img className='rounded-full object-cover w-full h-full' src={currentUser.profilepic} alt="" />
+    <img className='rounded-full object-cover w-full h-full' src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRij6dtiHizH96qpCOe8WeXXP3yLyQJkPdGVg&s" alt="" />
   </div>
 </div>
 

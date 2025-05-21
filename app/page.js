@@ -5,9 +5,9 @@ export default function Home() {
     <>
       <div className="flex flex-col justify-center items-center h-[40vh] gap-5 text-white text-center px-4">
         <div className="font-bold flex justify-center items-center gap-4 text-2xl md:text-3xl">
-          Buy me a Chai
+          Customer Management System
           <span>
-            <img src="/tea.gif" width={60} alt="chai" className="w-16 h-auto" />
+            <img src="/coin.gif" width={60} alt="chai" className="w-16 h-auto" />
           </span>
         </div>
         <p className="text-sm md:text-base">
@@ -33,39 +33,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="bg-white h-1 opacity-40 my-6"></div>
-
-      <div className="text-white container mx-auto px-4 py-14">
-  <h2 className="text-2xl md:text-3xl font-bold text-center mb-10">Your Fans can Buy you a Chai.</h2>
-  <div className="flex flex-col md:flex-row gap-10 justify-around items-center">
-    {[
-      {
-        img: "/man.gif",
-        title: "Fans Want to Help",
-        desc: "Your supporters are here to show their appreciation."
-      },
-      {
-        img: "/coin.gif",
-        title: "Every Coin Counts",
-        desc: "Even a small tip can mean a lot. Let your fans support you."
-      },
-      {
-        img: "/group.gif",
-        title: "Built by Community",
-        desc: "Your community makes this journey worthwhile — one chai at a time."
-      }
-    ].map((item, index) => (
-      <div key={index} className="item space-y-3 flex flex-col items-center justify-center max-w-xs text-center">
-        <img className="bg-slate-400 rounded-full p-3 w-24 h-24" src={item.img} alt="icon" />
-        <p className="font-bold">{item.title}</p>
-        <p>{item.desc}</p>
-      </div>
-    ))}
-  </div>
-</div>
-
-
-      <div className="bg-white h-1 opacity-40 my-6"></div>
+    
 
       <div className="text-white flex flex-col justify-center items-center container mx-auto px-4 py-14">
         <h2 className="text-2xl md:text-3xl font-bold text-center mb-10">Learn more About Us</h2>

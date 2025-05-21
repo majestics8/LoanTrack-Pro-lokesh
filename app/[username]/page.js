@@ -5,6 +5,7 @@ import connectDb from '@/db/connectDb'
 import User from '@/models/User'
 
 const Username = async ({ params }) => {
+ 
 
   // If the username is not present in the database, show a 404 page
   const checkUser = async () => {
