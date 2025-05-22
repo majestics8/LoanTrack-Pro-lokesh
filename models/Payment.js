@@ -1,36 +1,33 @@
-
-// import mongoose from "mongoose";
-// const { Schema, model } = mongoose;
-
-// const PaymentSchema = new Schema({
-//     name: { type: String, required: true },
-//     to_user: { type: String, required: true },
-//     oid: { type: String, required: true },
-//     message: { type: String },
-//     amount: { type: Number, required: true },
-//     createdAt: { type: Date, default: Date.now },
-//     updatedAt: { type: Date, default: Date.now }, 
-//     done: { type: Boolean, default: false },
-//     });
-
- 
-// export default mongoose.models.Payment || model("Payment", PaymentSchema);;
-
-
-
-
 import mongoose from 'mongoose';
 
 const PaymentSchema = new mongoose.Schema({
-    to_user: String,
-    // username: String,
-    name: String,
-    message: String,
-    amount: Number,
-    createdAt: {
-        type: Date,
-        default: Date.now,
-    }
-});
+    to_user: { type: String, required: true },   // user to whom loan belongs
+    customerName: { type: String, required: true },
+    number: { type: String, required: true },
+    loanAmount: { type: Number, required: true },
+    interestRate: { type: Number, required: true },  // Annual interest rate in %
+    startDate: { type: Date, required: true },
+    endDate: { type: Date, required: true },
+    interestToBePaid: { type: Number },
+    totalAmount: { type: Number },   // loanAmount + interestToBePaid
+}, { timestamps: true });
 
 export default mongoose.models.Payment || mongoose.model("Payment", PaymentSchema);
+
+
+
+// import mongoose from 'mongoose';
+
+// const PaymentSchema = new mongoose.Schema({
+//     to_user: String,
+//     // username: String,
+//     name: String,
+//     message: String,
+//     amount: Number,
+//     createdAt: {
+//         type: Date,
+//         default: Date.now,
+//     }
+// });
+
+// export default mongoose.models.Payment || mongoose.model("Payment", PaymentSchema);
