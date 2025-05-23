@@ -108,16 +108,16 @@ const PaymentPage = ({ username }) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          username,
-          customerName,
-          number,
-          loanAmount: Number(loanAmount),
-          interestRate: Number(interestRate),
-          startDate,
-          endDate,
-          interestToBePaid,
-          totalAmount,
-        }),
+          to_user: session?.user?.name,
+          customerName: customerName,
+          phoneNumber: number,
+          loanAmount: loanAmount,
+          interestRate: interestRate,
+          startDate: startDate,
+          endDate: endDate
+        })
+
+
       });
 
       const result = await response.json();
