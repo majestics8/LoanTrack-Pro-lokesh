@@ -20,13 +20,15 @@ const PaymentPage = ({ username }) => {
   const [currentUser, setcurrentUser] = useState({});
   const [payments, setPayments] = useState([]);
   const searchParams = useSearchParams();
+  // const [searchQuery, setSearchQuery] = useState("");
+
 
   useEffect(() => {
     if (session === undefined || session === null) return;
     if (!session) {
       router.push("/login");
     } else {
-      getData(); // <-- only call when session is ready
+      getData();
     }
   }, [session, router]);
 
@@ -62,7 +64,6 @@ const PaymentPage = ({ username }) => {
   };
 
   const pay = async () => {
-    // Basic validation
     const {
       customerName,
       number,
@@ -93,7 +94,6 @@ const PaymentPage = ({ username }) => {
       return;
     }
 
-    // Calculate interest and total amount
     const { interestToBePaid, totalAmount } = calculateInterest(
       Number(loanAmount),
       Number(interestRate),
@@ -116,9 +116,20 @@ const PaymentPage = ({ username }) => {
           startDate: startDate,
           endDate: endDate
         })
-
-
       });
+
+      // const fetchSearchResults = async (query) => {
+      //   try {
+      //     const res = await fetch(`/api/searchCustomers?query=${query}`);
+      //     const data = await res.json();
+      //     if (data.success) {
+      //       setPayments(data.customers); // Replace the current list
+      //     }
+      //   } catch (err) {
+      //     console.error("Search failed:", err);
+      //   }
+      // };
+
 
       const result = await response.json();
 
@@ -172,90 +183,177 @@ const PaymentPage = ({ username }) => {
         <div className="text-slate-600 text-sm sm:text-base">
           {payments.length} Payments raised.
         </div>
+      </div>
 
-        <div className="payments flex flex-col md:flex-row gap-6 w-full max-w-5xl my-10 px-4">
-          <div className="supporters w-full md:w-1/2 bg-slate-500 rounded-lg text-white p-4 md:p-6">
-            <h2 className="font-bold text-xl sm:text-2xl mb-2">Top 10 Supporters</h2>
-            <ul className="mx-3 text-sm sm:text-base">
-              {payments.length === 0 && <li>No payments yet</li>}
-              {payments.map((p, i) => (
-                <li key={i} className="my-4 flex items-center gap-3">
-                  <img width={33} src="profile.gif" alt="user avatar" />
-                  <span>
-                    {p.customerName} loaned ₹{p.loanAmount} at {p.interestRate}%
-                    interest from {new Date(p.startDate).toLocaleDateString()} to{" "}
-                    {new Date(p.endDate).toLocaleDateString()}. Interest to pay: ₹
-                    {p.interestToBePaid?.toFixed(2)}. Total: ₹{p.totalAmount?.toFixed(2)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+      {/* New Layout - Form at top, Customers below */}
+      <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
+        {/* Loan Form Card */}
+        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-gradient-to-r from-blue-600 to-blue-500 p-6 text-white">
+            <h2 className="text-2xl font-bold">Create New Loan</h2>
+            <p className="opacity-90">Fill in the details to add a new loan record</p>
           </div>
 
-          <div className="makePayments w-full md:w-1/2 bg-slate-500 rounded-lg text-white p-4 md:p-6">
-            <h2 className="font-bold text-xl sm:text-2xl mb-2">Add a Loan</h2>
-            <div className="flex flex-col gap-3 mt-2 text-black">
+          <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Customer Name</label>
               <input
                 onChange={handleChange}
                 value={paymentform.customerName}
                 name="customerName"
-                className="w-full rounded-lg p-3 bg-slate-300 text-black"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 type="text"
-                placeholder="Enter Customer Name"
+                placeholder="John Doe"
               />
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Contact Number</label>
               <input
                 onChange={handleChange}
                 value={paymentform.number}
                 name="number"
-                className="w-full rounded-lg p-3 bg-slate-300 text-black"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 type="text"
-                placeholder="Enter Contact Number"
+                placeholder="+91 9876543210"
               />
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Loan Amount (₹)</label>
               <input
                 onChange={handleChange}
                 value={paymentform.loanAmount}
                 name="loanAmount"
-                className="w-full rounded-lg p-3 bg-slate-300 text-black"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 type="number"
-                placeholder="Enter Loan Amount"
+                placeholder="10000"
               />
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Interest Rate (%)</label>
               <input
                 onChange={handleChange}
                 value={paymentform.interestRate}
                 name="interestRate"
-                className="w-full rounded-lg p-3 bg-slate-300 text-black"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 type="number"
-                placeholder="Enter Interest Rate (%)"
+                placeholder="12"
                 step="0.01"
               />
-              <label>
-                Start Date:
-                <input
-                  onChange={handleChange}
-                  value={paymentform.startDate}
-                  name="startDate"
-                  className="w-full rounded-lg p-3 bg-slate-300 text-black"
-                  type="date"
-                />
-              </label>
-              <label>
-                End Date:
-                <input
-                  onChange={handleChange}
-                  value={paymentform.endDate}
-                  name="endDate"
-                  className="w-full rounded-lg p-3 bg-slate-300 text-black"
-                  type="date"
-                />
-              </label>
+            </div>
 
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Start Date</label>
+              <input
+                onChange={handleChange}
+                value={paymentform.startDate}
+                name="startDate"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                type="date"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">End Date</label>
+              <input
+                onChange={handleChange}
+                value={paymentform.endDate}
+                name="endDate"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                type="date"
+              />
+            </div>
+
+            <div className="md:col-span-2">
               <button
                 onClick={pay}
-                className="text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
+                className="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-bold py-3 px-4 rounded-lg shadow-md transition duration-200"
               >
-                Save Loan
+                Save Loan Details
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* Customers List Card */}
+        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-gradient-to-r from-green-600 to-green-500 p-6 text-white">
+            <h2 className="text-2xl font-bold">Loan Records</h2>
+            <p className="opacity-90">List of all customer loans and payments</p>
+          </div>
+          {/* <div className="bg-gradient-to-r from-green-600 to-green-500 p-6 text-white">
+            <h2 className="text-2xl font-bold">Loan Records</h2>
+            <p className="opacity-90 mb-4">List of all customer loans and payments</p>
+
+            <input
+              type="text"
+              placeholder="Search customer by name"
+              className="p-2 rounded text-black w-full sm:w-1/2"
+              value={searchQuery}
+              onChange={(e) => {
+                const value = e.target.value;
+                setSearchQuery(value);
+                fetchSearchResults(value);
+              }}
+            />
+          </div> */}
+
+
+          <div className="p-6">
+            {payments.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <p className="mt-4">No loan records found</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Loan Amount</th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Interest</th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Period</th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Due</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {payments.map((p, i) => (
+                      <tr key={i} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="flex items-center">
+                            <div className="flex-shrink-0 h-10 w-10">
+                              <img className="h-10 w-10 rounded-full" src="profile.gif" alt="" />
+                            </div>
+                            <div className="ml-4">
+                              <div className="text-sm font-medium text-gray-900">{p.customerName}</div>
+                              <div className="text-sm text-gray-500">{p.phoneNumber || 'N/A'}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          ₹{p.loanAmount}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {p.interestRate}%
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm text-gray-900">{new Date(p.startDate).toLocaleDateString()}</div>
+                          <div className="text-sm text-gray-500">to {new Date(p.endDate).toLocaleDateString()}</div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600">
+                          ₹{p.totalAmount?.toFixed(2)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       </div>
