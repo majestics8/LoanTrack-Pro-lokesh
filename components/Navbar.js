@@ -28,7 +28,7 @@ const Navbar = () => {
           href="/"
         >
           <img src="/coin.gif" width={50} alt="logo" className="w-10 h-auto" />
-          <span>Customer Management System</span>
+          <span>LoanTrack Pro</span>
         </Link>
 
         {/* Right: Support & Auth (Desktop), Support & Menu (Mobile) */}
@@ -54,11 +54,11 @@ const Navbar = () => {
                   {showDropdown && (
                     <div className="absolute right-0 mt-2 w-44 bg-white text-black rounded-lg shadow z-10">
                       <ul className="py-2 text-sm">
-                        <li>
+                        {/* <li>
                           <Link href="/dashboard" className="block px-4 py-2 hover:bg-gray-100">
                             Dashboard
                           </Link>
-                        </li>
+                        </li> */}
                         <li>
                           <Link href={`/${session.user.name}`} className="block px-4 py-2 hover:bg-gray-100">
                             Your Page

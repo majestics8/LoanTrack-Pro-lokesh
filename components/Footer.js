@@ -6,7 +6,7 @@ const Footer = () => {
 
   return (
     <footer className='bg-gray-900 text-white flex items-center justify-center px-4 h-16'>
-        <p className='text-center'>Copyright &copy; {currentYear} Customer Management System - All rights reserved!</p>
+        <p className='text-center'>Copyright &copy; {currentYear} LoanTrack Pro - All rights reserved!</p>
     </footer>
   )
 }

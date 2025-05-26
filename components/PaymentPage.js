@@ -2,13 +2,13 @@
 import React, { useEffect, useState } from "react";
 import { fetchuser, fetchpayments } from "@/actions/useractions";
 import { useSearchParams } from "next/navigation";
-import { Bounce } from "react-toastify";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 const PaymentPage = ({ username }) => {
   const { data: session } = useSession();
   const router = useRouter();
+
   const [paymentform, setPaymentform] = useState({
     customerName: "",
     number: "",
@@ -17,24 +17,46 @@ const PaymentPage = ({ username }) => {
     startDate: "",
     endDate: "",
   });
+
   const [currentUser, setcurrentUser] = useState({});
   const [payments, setPayments] = useState([]);
-  const searchParams = useSearchParams();
-  // const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(""); // Search state
 
+  // useEffect(() => {
+  //   if (session === undefined || session === null) return;
+  //   if (!session) {
+  //     router.push("/login");
+  //   } else {
+  //     getData();
+  //   }
+  // }, [session, router]);
 
   useEffect(() => {
-    if (session === undefined || session === null) return;
-    if (!session) {
+    // Wait until session is loaded
+    if (session === undefined) return;
+
+    // If no session exists, redirect to login
+    if (session === null) {
       router.push("/login");
-    } else {
-      getData();
+      return;
     }
-  }, [session, router]);
 
-  useEffect(() => {
+    // If session exists but username doesn't match the page's username
+    if (session.user?.name !== username) {
+      router.push("/unauthorized"); // Or redirect to their dashboard: router.push(`/${session.user?.name}`);
+      return;
+    }
+
+    // Only fetch data if authorized
     getData();
-  }, []);
+  }, [session, router, username]);
+
+  const getData = async () => {
+    const u = await fetchuser(username);
+    setcurrentUser(u);
+    const dbpayments = await fetchpayments(username);
+    setPayments(dbpayments);
+  };
 
   if (!username) {
     return <div>Error: Username is missing!</div>;
@@ -42,13 +64,6 @@ const PaymentPage = ({ username }) => {
 
   const handleChange = (e) => {
     setPaymentform({ ...paymentform, [e.target.name]: e.target.value });
-  };
-
-  const getData = async () => {
-    const u = await fetchuser(username);
-    setcurrentUser(u);
-    const dbpayments = await fetchpayments(username);
-    setPayments(dbpayments);
   };
 
   const calculateInterest = (loanAmount, interestRate, startDate, endDate) => {
@@ -61,6 +76,34 @@ const PaymentPage = ({ username }) => {
     const interestToBePaid = (loanAmount * (interestRate / 100) * durationDays) / 365;
     const totalAmount = Number(loanAmount) + interestToBePaid;
     return { interestToBePaid, totalAmount };
+  };
+
+  const handleDelete = async (paymentId) => {
+    if (window.confirm("Are you sure you want to delete this payment record?")) {
+      try {
+        const response = await fetch("/api/delete-payment", {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            paymentId,
+            username: session?.user?.name
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert("Payment record deleted successfully");
+          getData(); // Refresh the list
+        } else {
+          alert("Failed to delete payment record");
+        }
+      } catch (error) {
+        alert("An error occurred while deleting the payment record");
+      }
+    }
   };
 
   const pay = async () => {
@@ -109,27 +152,14 @@ const PaymentPage = ({ username }) => {
         },
         body: JSON.stringify({
           to_user: session?.user?.name,
-          customerName: customerName,
+          customerName,
           phoneNumber: number,
-          loanAmount: loanAmount,
-          interestRate: interestRate,
-          startDate: startDate,
-          endDate: endDate
+          loanAmount,
+          interestRate,
+          startDate,
+          endDate
         })
       });
-
-      // const fetchSearchResults = async (query) => {
-      //   try {
-      //     const res = await fetch(`/api/searchCustomers?query=${query}`);
-      //     const data = await res.json();
-      //     if (data.success) {
-      //       setPayments(data.customers); // Replace the current list
-      //     }
-      //   } catch (err) {
-      //     console.error("Search failed:", err);
-      //   }
-      // };
-
 
       const result = await response.json();
 
@@ -148,7 +178,6 @@ const PaymentPage = ({ username }) => {
           endDate: "",
         });
         getData();
-
         setTimeout(() => {
           router.push(`/${username}`);
         }, 2000);
@@ -160,9 +189,22 @@ const PaymentPage = ({ username }) => {
     }
   };
 
+  const formatDate = (dateString) => {
+    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    return new Date(dateString).toLocaleDateString('en-US', options);
+  };
+
+  const filteredPayments = payments.filter((payment) => {
+    const query = searchQuery.toLowerCase();
+    return (
+      payment.customerName?.toLowerCase().includes(query) ||
+      payment.phoneNumber?.toLowerCase().includes(query)
+    );
+  });
+
   return (
     <>
-      <div className="cover w-full bg-red-500 relative">
+      {/* <div className="cover w-full bg-red-500 relative">
         <img
           className="object-cover w-full h-[50vh]"
           src="https://blog.snappa.com/wp-content/uploads/2024/09/FB-Cover-Photo-Blog-Post-Image-1.jpg"
@@ -175,97 +217,40 @@ const PaymentPage = ({ username }) => {
             alt=""
           />
         </div>
-      </div>
+      </div> */}
 
-      <div className="info flex flex-col justify-center items-center mt-24 md:mt-28 gap-3 text-center px-4">
+      <div className="info flex  justify-center items-center mt-5 md:mt-5 gap-3 text-center px-4">
         <div className="font-bold text-xl sm:text-2xl">@ {username}</div>
-        <div className="text-slate-600">Let's help {username} get a chai!</div>
-        <div className="text-slate-600 text-sm sm:text-base">
+        <div className="text-white">Let's help {username} to add a new loan record.</div>
+        <div className="text-white font-bold text-sm sm:text-base">
           {payments.length} Payments raised.
         </div>
       </div>
 
-      {/* New Layout - Form at top, Customers below */}
-      <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
-        {/* Loan Form Card */}
+      <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
+        {/* Loan Form */}
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-blue-600 to-blue-500 p-6 text-white">
             <h2 className="text-2xl font-bold">Create New Loan</h2>
             <p className="opacity-90">Fill in the details to add a new loan record</p>
           </div>
-
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Customer Name</label>
-              <input
-                onChange={handleChange}
-                value={paymentform.customerName}
-                name="customerName"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                type="text"
-                placeholder="John Doe"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Contact Number</label>
-              <input
-                onChange={handleChange}
-                value={paymentform.number}
-                name="number"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                type="text"
-                placeholder="+91 9876543210"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Loan Amount (₹)</label>
-              <input
-                onChange={handleChange}
-                value={paymentform.loanAmount}
-                name="loanAmount"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                type="number"
-                placeholder="10000"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Interest Rate (%)</label>
-              <input
-                onChange={handleChange}
-                value={paymentform.interestRate}
-                name="interestRate"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                type="number"
-                placeholder="12"
-                step="0.01"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Start Date</label>
-              <input
-                onChange={handleChange}
-                value={paymentform.startDate}
-                name="startDate"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                type="date"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">End Date</label>
-              <input
-                onChange={handleChange}
-                value={paymentform.endDate}
-                name="endDate"
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                type="date"
-              />
-            </div>
-
+            {/* Form Inputs */}
+            {["customerName", "number", "loanAmount", "interestRate", "startDate", "endDate"].map((field, index) => (
+              <div className="space-y-2 text-black" key={index}>
+                <label className="block text-sm font-medium text-gray-700 capitalize">
+                  {field.replace(/([A-Z])/g, ' $1')} {["loanAmount", "interestRate"].includes(field) ? field === "loanAmount" ? "(₹)" : "(%)" : ""}
+                </label>
+                <input
+                  onChange={handleChange}
+                  value={paymentform[field]}
+                  name={field}
+                  className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  type={["startDate", "endDate"].includes(field) ? "date" : field === "interestRate" || field === "loanAmount" ? "number" : "text"}
+                  placeholder={field === "customerName" ? "John Doe" : ""}
+                />
+              </div>
+            ))}
             <div className="md:col-span-2">
               <button
                 onClick={pay}
@@ -277,79 +262,93 @@ const PaymentPage = ({ username }) => {
           </div>
         </div>
 
-        {/* Customers List Card */}
+        {/* Search and List */}
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-green-600 to-green-500 p-6 text-white">
             <h2 className="text-2xl font-bold">Loan Records</h2>
             <p className="opacity-90">List of all customer loans and payments</p>
           </div>
-          {/* <div className="bg-gradient-to-r from-green-600 to-green-500 p-6 text-white">
-            <h2 className="text-2xl font-bold">Loan Records</h2>
-            <p className="opacity-90 mb-4">List of all customer loans and payments</p>
 
+          {/* Search Bar */}
+          <div className="p-4 text-black">
             <input
               type="text"
-              placeholder="Search customer by name"
-              className="p-2 rounded text-black w-full sm:w-1/2"
+              placeholder="Search by name or number..."
               value={searchQuery}
-              onChange={(e) => {
-                const value = e.target.value;
-                setSearchQuery(value);
-                fetchSearchResults(value);
-              }}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
             />
-          </div> */}
+          </div>
 
-
-          <div className="p-6">
-            {payments.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          {/* Filtered Customer List */}
+          <div className="p-4 w-full">
+            {filteredPayments.length === 0 ? (
+              <div className="text-center py-8 w-full">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <p className="mt-4">No loan records found</p>
+                <p className="mt-2 text-gray-500">No matching records found</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
+              <div className="w-full overflow-hidden">
+                <table className="min-w-full table-fixed">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Loan Amount</th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Interest</th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Period</th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Due</th>
+                      <th scope="col" className="w-1/6 px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider truncate">Customer</th>
+                      <th scope="col" className="w-1/6 px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider truncate">Phone</th>
+                      <th scope="col" className="w-1/6 px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider truncate">Loan</th>
+                      <th scope="col" className="w-1/6 px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider truncate">Interest</th>
+                      <th scope="col" className="w-1/6 px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider truncate">Period</th>
+                      <th scope="col" className="w-1/6 px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider truncate">Total Due</th>
+                      <th scope="col" className="w-[10%] px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {payments.map((p, i) => (
-                      <tr key={i} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <div className="flex-shrink-0 h-10 w-10">
-                              <img className="h-10 w-10 rounded-full" src="profile.gif" alt="" />
+                    {filteredPayments.map((payment, idx) => {
+                      const { interestToBePaid, totalAmount } = calculateInterest(
+                        Number(payment.loanAmount),
+                        Number(payment.interestRate),
+                        payment.startDate,
+                        payment.endDate
+                      );
+
+                      return (
+                        <tr key={idx} className="hover:bg-gray-50">
+                          <td className="px-4 py-3 truncate max-w-[160px]">
+                            <div className="font-medium text-gray-900 truncate" title={payment.customerName}>{payment.customerName}</div>
+                          </td>
+                          <td className="px-4 py-3 text-gray-500 truncate">
+                            {payment.phoneNumber}
+                          </td>
+                          <td className="px-4 py-3 text-gray-500">
+                            ₹{payment.loanAmount}
+                          </td>
+                          <td className="px-4 py-3 text-gray-500">
+                            <div>{payment.interestRate}%</div>
+                            <div className="text-xs text-amber-600">(₹{interestToBePaid.toFixed(2)})</div>
+                          </td>
+                          <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
+                            <div className="text-sm">
+                              {formatDate(payment.startDate)} → {formatDate(payment.endDate)}
                             </div>
-                            <div className="ml-4">
-                              <div className="text-sm font-medium text-gray-900">{p.customerName}</div>
-                              <div className="text-sm text-gray-500">{p.phoneNumber || 'N/A'}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          ₹{p.loanAmount}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {p.interestRate}%
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">{new Date(p.startDate).toLocaleDateString()}</div>
-                          <div className="text-sm text-gray-500">to {new Date(p.endDate).toLocaleDateString()}</div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600">
-                          ₹{p.totalAmount?.toFixed(2)}
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="px-4 py-3 text-green-600 font-bold">
+                            ₹{totalAmount.toFixed(2)}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              onClick={() => handleDelete(payment._id)}
+                              className="text-red-600 hover:text-red-900 inline-flex items-center justify-end"
+                              title="Delete"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
