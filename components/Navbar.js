@@ -20,7 +20,7 @@ const Navbar = () => {
   }, []);
 
   return (
-    <nav className="bg-blue-950 text-white px-4 py-3 md:px-6 relative">
+    <nav className="bg-emerald-50 text-white px-4 py-3 md:px-6 relative">
       <div className="flex justify-between items-center">
         {/* Left: Logo */}
         <Link
@@ -28,7 +28,7 @@ const Navbar = () => {
           href="/"
         >
           <img src="/coin.gif" width={50} alt="logo" className="w-10 h-auto" />
-          <span>LoanTrack Pro</span>
+          <span className="text-gray-900">LoanTrack Pro</span>
         </Link>
 
         {/* Right: Support & Auth (Desktop), Support & Menu (Mobile) */}
@@ -85,7 +85,7 @@ const Navbar = () => {
               </>
             ) : (
               <Link href="/login">
-                <button className="bg-gradient-to-br from-green-400 to-blue-600 hover:bg-gradient-to-bl rounded px-3 py-2 text-sm">
+                <button className="w-full sm:w-auto px-7 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium rounded-lg text-sm sm:text-base transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50">
                   Login
                 </button>
               </Link>
@@ -93,8 +93,8 @@ const Navbar = () => {
           </div>
 
           {/* Mobile: Menu Toggle */}
-          <div className="md:hidden">
-            <button onClick={() => setMenuOpen(!menuOpen)} className="text-white focus:outline-none">
+          <div className=" md:hidden">
+            <button onClick={() => setMenuOpen(!menuOpen)} className="text-black focus:outline-none">
               <svg
                 className="w-6 h-6"
                 fill="none"
@@ -141,7 +141,7 @@ const Navbar = () => {
               </>
             ) : (
               <Link href="/login">
-                <button className="bg-gradient-to-br from-green-400 to-blue-600 hover:bg-gradient-to-bl rounded px-4 py-2 text-white">
+                <button className="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium rounded-lg text-sm sm:text-base transition-all duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50">
                   Login
                 </button>
               </Link>
