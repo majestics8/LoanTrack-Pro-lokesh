@@ -209,6 +209,7 @@ const PaymentPage = ({ username }) => {
             <h2 className="text-xl sm:text-2xl font-bold">Create New Loan</h2>
             <p className="opacity-90 text-sm sm:text-base">Fill in the details to add a new loan record</p>
           </div>
+
           <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             {["customerName", "number", "loanAmount", "interestRate", "startDate", "endDate"].map((field, index) => (
               <div className="space-y-1 sm:space-y-2" key={index}>
@@ -219,12 +220,13 @@ const PaymentPage = ({ username }) => {
                   onChange={handleChange}
                   value={paymentform[field]}
                   name={field}
-                  className="w-full px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-black"
                   type={["startDate", "endDate"].includes(field) ? "date" : field === "interestRate" || field === "loanAmount" ? "number" : "text"}
                   placeholder={field === "customerName" ? "John Doe" : ""}
                 />
               </div>
             ))}
+
             <div className="sm:col-span-2">
               <button
                 onClick={pay}
@@ -235,6 +237,7 @@ const PaymentPage = ({ username }) => {
             </div>
           </div>
         </div>
+
 
         {/* Loan Records Card */}
         <div className="bg-white rounded-xl shadow-md overflow-hidden">
